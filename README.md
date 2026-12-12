@@ -61,6 +61,14 @@ npm run dev                   # http://localhost:5173
 
 Frontend dev proxy `/api` sang `http://localhost:4010` (xem `frontend/vite.config.ts`).
 
+Nếu chỉ chạy giao diện local và muốn kết nối API production:
+
+```bash
+VITE_API_PROXY=https://vietgiao-kpi-api.onrender.com npm run dev -- --host 0.0.0.0 --port 3000
+```
+
+Lưu ý: mọi thao tác ghi từ giao diện local theo cách này sẽ cập nhật dữ liệu production. Muốn thử nghiệm an toàn, hãy chạy backend với PostgreSQL local như hướng dẫn phía trên.
+
 ## Chạy bằng Docker Compose
 
 ```bash
