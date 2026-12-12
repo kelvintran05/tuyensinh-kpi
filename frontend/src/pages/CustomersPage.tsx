@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -98,6 +98,7 @@ export default function CustomersPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [query, setQuery] = useState<CustomerQuery>(EMPTY_QUERY);
   const [searchInput, setSearchInput] = useState('');
@@ -461,6 +462,15 @@ export default function CustomersPage() {
                           title="Xem chi tiết"
                         >
                           <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() =>
+                            navigate('/payments', { state: { customerId: customer.id } })
+                          }
+                          className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                          title="Ghi nhận khoản thu"
+                        >
+                          <Wallet className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => {

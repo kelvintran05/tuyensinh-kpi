@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  HandCoins,
   Settings,
   Target,
   ShieldCheck,
@@ -19,15 +20,37 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { initials, roleLabel } from '../lib/format';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/customers', label: 'Khách hàng', icon: Users },
-  { to: '/data-sources', label: 'Nguồn dữ liệu', icon: Database },
-  { to: '/employees', label: 'Nhân viên', icon: UserRound },
-  { to: '/accounts', label: 'Tài khoản & quyền', icon: ShieldCheck },
-  { to: '/kpi', label: 'KPI', icon: Target },
-  { to: '/reports', label: 'Báo cáo', icon: FileSpreadsheet },
-  { to: '/settings', label: 'Cài đặt', icon: Settings },
+const NAV_GROUPS = [
+  {
+    label: 'Tổng quan',
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+  },
+  {
+    label: 'Khách hàng & doanh thu',
+    items: [
+      { to: '/customers', label: 'Khách hàng', icon: Users },
+      { to: '/payments', label: 'Thu tiền', icon: HandCoins },
+      { to: '/data-sources', label: 'Nguồn dữ liệu', icon: Database },
+    ],
+  },
+  {
+    label: 'Đội ngũ',
+    items: [
+      { to: '/employees', label: 'Nhân viên', icon: UserRound },
+      { to: '/accounts', label: 'Tài khoản & quyền', icon: ShieldCheck },
+    ],
+  },
+  {
+    label: 'KPI & báo cáo',
+    items: [
+      { to: '/kpi', label: 'KPI', icon: Target },
+      { to: '/reports', label: 'Báo cáo', icon: FileSpreadsheet },
+    ],
+  },
+  {
+    label: 'Hệ thống',
+    items: [{ to: '/settings', label: 'Cài đặt', icon: Settings }],
+  },
 ];
 
 export default function Layout() {
@@ -55,32 +78,38 @@ export default function Layout() {
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-2">
-        <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-          Nghiệp vụ
-        </p>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                clsx(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                  isActive
-                    ? 'bg-brand-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white',
-                )
-              }
-            >
-              <Icon className="h-[18px] w-[18px]" />
-              {item.label}
-            </NavLink>
-          );
-        })}
+      <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-2">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <p className="px-3 pb-1 pt-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              {group.label}
+            </p>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={'end' in item ? item.end : false}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      clsx(
+                        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
+                        isActive
+                          ? 'bg-brand-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:bg-slate-800 hover:text-white',
+                      )
+                    }
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
+                    {item.label}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       <div className="border-t border-slate-800 p-3">
