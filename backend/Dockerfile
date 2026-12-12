@@ -16,4 +16,4 @@ RUN npm run build
 ENV PORT=4010
 EXPOSE 4010
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run seed:production && node dist/main.js"]
