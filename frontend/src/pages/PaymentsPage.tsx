@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, HandCoins, Plus, Search, Users, Wallet } from 'lucide-react';
+import {
+  ArrowRight,
+  CircleDollarSign,
+  FileCheck2,
+  HandCoins,
+  Plus,
+  Search,
+  UserRound,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { api, getErrorMessage } from '../api/client';
 import type { Customer, Paginated, Payment } from '../lib/types';
-import { formatCurrency, formatDate, todayInput } from '../lib/format';
+import { formatCurrency, formatDate, formatNumber, todayInput } from '../lib/format';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import {
@@ -140,24 +150,67 @@ export default function PaymentsPage() {
   return (
     <div>
       <PageHeader
-        title="Ghi nhận khách hàng & thu tiền"
-        description="Chọn khách hàng, nhập số tiền đã nhận và ngày thu. Khoản thu sẽ được cập nhật vào doanh thu và KPI."
+        title="Thu tiền"
+        description="Ghi nhận thanh toán của khách hàng và theo dõi lịch sử thu trong phạm vi tài khoản."
         actions={
           <Button variant="secondary" icon={Users} onClick={() => navigate('/customers')}>
-            Danh sách khách hàng
+            Quản lý khách hàng
           </Button>
         }
       />
 
+      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="card flex items-center gap-3 p-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <CircleDollarSign className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Tổng thu hợp lệ
+            </p>
+            <p className="mt-1 truncate text-xl font-bold text-slate-900">
+              {paymentQuery.data ? formatCurrency(paymentQuery.data.totalAmount) : '—'}
+            </p>
+            <p className="text-xs text-slate-400">Theo bộ lọc lịch sử thu</p>
+          </div>
+        </div>
+        <div className="card flex items-center gap-3 p-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+            <FileCheck2 className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Khoản thu trong kết quả
+            </p>
+            <p className="mt-1 text-xl font-bold text-slate-900">
+              {paymentQuery.data ? formatNumber(paymentQuery.data.meta.total) : '—'}
+            </p>
+            <p className="text-xs text-slate-400">Bao gồm khoản hợp lệ và đã hủy</p>
+          </div>
+        </div>
+        <div className="card flex items-center gap-3 p-4 sm:col-span-2 xl:col-span-1">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+            <UserRound className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Nhân viên ghi nhận
+            </p>
+            <p className="mt-1 truncate text-xl font-bold text-slate-900">{user?.fullName ?? '—'}</p>
+            <p className="text-xs text-slate-400">Tự động lưu theo tài khoản đang đăng nhập</p>
+          </div>
+        </div>
+      </div>
+
       <section id="payment-entry" className="card mb-5 overflow-hidden">
-        <div className="flex items-start gap-3 border-b border-emerald-100 bg-emerald-50/70 px-4 py-4 sm:px-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+        <div className="flex items-start gap-3 border-b border-slate-700 bg-slate-900 px-4 py-4 text-white sm:px-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
             <HandCoins className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-bold text-slate-900">Nhập khoản thu mới</h2>
-            <p className="mt-0.5 text-sm text-slate-600">
-              Ghi nhận từng lần khách hàng thanh toán; có thể nhập nhiều khoản cho cùng một khách.
+            <h2 className="font-bold text-white">Ghi nhận khoản thu mới</h2>
+            <p className="mt-0.5 text-sm text-slate-300">
+              Chọn khách hàng, nhập số tiền thực nhận và thông tin thanh toán.
             </p>
           </div>
         </div>
@@ -255,8 +308,12 @@ export default function PaymentsPage() {
               <Input
                 inputMode="numeric"
                 placeholder="VD: 5.000.000"
+                className="text-base font-semibold"
                 value={amount}
-                onChange={(event) => setAmount(event.target.value)}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/\D/g, '');
+                  setAmount(digits ? Number(digits).toLocaleString('vi-VN') : '');
+                }}
                 required
               />
             </Field>
@@ -300,14 +357,11 @@ export default function PaymentsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
           <div>
             <h2 className="font-bold text-slate-900">Lịch sử thu tiền</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Các khoản thu mới nhất trong phạm vi tài khoản của bạn.</p>
+            <p className="mt-0.5 text-xs text-slate-500">Tra cứu, lọc ngày thu và đối chiếu nhân viên ghi nhận.</p>
           </div>
-          {paymentQuery.data ? (
-            <div className="text-right">
-              <p className="text-xs text-slate-500">Tổng khoản thu hợp lệ trong kết quả</p>
-              <p className="font-bold text-emerald-700">{formatCurrency(paymentQuery.data.totalAmount)}</p>
-            </div>
-          ) : null}
+          <Badge color="slate">
+            {paymentQuery.data ? `${formatNumber(paymentQuery.data.meta.total)} khoản` : 'Đang tải'}
+          </Badge>
         </div>
         <div className="grid gap-2 border-b border-slate-100 p-3 sm:grid-cols-4">
           <div className="relative sm:col-span-2">

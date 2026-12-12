@@ -19,6 +19,8 @@ jobs:
             frontend/package-lock.json
       - name: Install backend
         run: npm --prefix backend ci
+      - name: Generate Prisma client
+        run: npm --prefix backend run prisma:generate
       - name: Build backend
         run: npm --prefix backend run build
       - name: Install frontend
