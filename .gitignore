@@ -8,3 +8,4 @@ build/
 coverage/
 frontend/dist/
 backend/dist/
+._*
