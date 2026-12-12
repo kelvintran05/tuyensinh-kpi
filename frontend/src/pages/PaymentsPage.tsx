@@ -147,6 +147,11 @@ export default function PaymentsPage() {
     setPage(1);
   };
 
+  const clearSelectedCustomer = () => {
+    setSelectedCustomer(null);
+    setCustomerSearch('');
+  };
+
   return (
     <div>
       <PageHeader
@@ -214,12 +219,12 @@ export default function PaymentsPage() {
             </p>
           </div>
         </div>
-        <form onSubmit={submitPayment} className="space-y-4 p-4 sm:p-5">
-          <div className="grid gap-4 lg:grid-cols-2">
+        <form onSubmit={submitPayment} className="space-y-5 p-4 sm:p-5">
+          <div>
             <Field
               label="Tìm khách hàng"
               required
-              hint="Danh sách 20 khách hàng gần nhất hiện bên dưới; nhập tên, mã hoặc số điện thoại để lọc."
+              hint={selectedCustomer ? undefined : 'Chọn trong danh sách hoặc tìm theo tên, mã khách hàng, số điện thoại.'}
             >
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -233,120 +238,145 @@ export default function PaymentsPage() {
                   }}
                 />
               </div>
-              {!selectedCustomer ? (
-                <div className="mt-2 max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white">
-                  {customerQuery.isLoading ? (
-                    <p className="px-3 py-4 text-sm text-slate-500">Đang tìm khách hàng...</p>
-                  ) : customerQuery.isError ? (
-                    <div className="p-2">
-                      <ErrorBlock message={getErrorMessage(customerQuery.error)} onRetry={() => customerQuery.refetch()} />
-                    </div>
-                  ) : customerQuery.data?.data.length ? (
-                    customerQuery.data.data.map((customer) => (
-                      <button
-                        key={customer.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedCustomer(customer);
-                          setCustomerSearch('');
-                        }}
-                        className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2.5 text-left last:border-0 hover:bg-brand-50"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-slate-800">
-                            {customer.fullName}
-                          </span>
-                          <span className="block text-xs text-slate-500">
-                            {customer.code} · {customer.phone}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-xs text-slate-500">
-                          {customer.employee.fullName}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="px-3 py-4 text-sm text-slate-500">
-                      {customerSearch.trim()
-                        ? 'Không tìm thấy khách hàng phù hợp.'
-                        : 'Chưa có khách hàng để hiển thị.'}
-                    </p>
-                  )}
-                </div>
-              ) : null}
             </Field>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              {selectedCustomer ? (
-                <>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-slate-900">{selectedCustomer.fullName}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {selectedCustomer.code} · {selectedCustomer.phone}
-                      </p>
-                    </div>
-                    <Badge color="blue">{selectedCustomer.employee.fullName}</Badge>
+            {!selectedCustomer ? (
+              <div className="mt-2 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                {customerQuery.isLoading ? (
+                  <p className="px-3 py-4 text-sm text-slate-500">Đang tải danh sách khách hàng...</p>
+                ) : customerQuery.isError ? (
+                  <div className="p-2">
+                    <ErrorBlock
+                      message={getErrorMessage(customerQuery.error)}
+                      onRetry={() => customerQuery.refetch()}
+                    />
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">
-                    Đã thu: <b className="text-emerald-700">{formatCurrency(selectedCustomer.totalCollected ?? 0)}</b>
-                    {selectedCustomer.course ? ` · ${selectedCustomer.course}` : ''}
+                ) : customerQuery.data?.data.length ? (
+                  customerQuery.data.data.map((customer) => (
+                    <button
+                      key={customer.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomer(customer);
+                        setCustomerSearch('');
+                      }}
+                      className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2.5 text-left last:border-0 hover:bg-brand-50 focus:bg-brand-50 focus:outline-none"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-slate-800">
+                          {customer.fullName}
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          {customer.code} · {customer.phone}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-slate-500">
+                        Phụ trách: {customer.employee.fullName}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3 py-4 text-sm text-slate-500">
+                    {customerSearch.trim()
+                      ? 'Không tìm thấy khách hàng phù hợp.'
+                      : 'Chưa có khách hàng để hiển thị.'}
                   </p>
-                </>
-              ) : (
-                <div className="flex h-full min-h-14 items-center text-sm text-slate-500">
-                  Chọn khách hàng để xem thông tin trước khi ghi nhận thu tiền.
+                )}
+              </div>
+            ) : (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700 ring-1 ring-emerald-100">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">{selectedCustomer.fullName}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-600">
+                      {selectedCustomer.code} · {selectedCustomer.phone}
+                      <span className="hidden sm:inline">
+                        {' '}· Phụ trách: {selectedCustomer.employee.fullName}
+                      </span>
+                    </p>
+                  </div>
                 </div>
-              )}
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Đã thu</p>
+                    <p className="text-sm font-bold text-emerald-700">
+                      {formatCurrency(selectedCustomer.totalCollected ?? 0)}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={clearSelectedCustomer}
+                  >
+                    Đổi khách
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-slate-100 pt-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-slate-800">Thông tin thanh toán</h3>
+              <span className="text-xs text-slate-500">
+                Nhân viên thu: <b className="text-slate-700">{user?.fullName ?? '—'}</b>
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Field label="Số tiền đã thu (đ)" required>
+                <Input
+                  inputMode="numeric"
+                  placeholder="VD: 5.000.000"
+                  className="font-semibold"
+                  value={amount}
+                  onChange={(event) => {
+                    const digits = event.target.value.replace(/\D/g, '');
+                    setAmount(digits ? Number(digits).toLocaleString('vi-VN') : '');
+                  }}
+                  required
+                />
+              </Field>
+              <Field label="Ngày thu tiền" required>
+                <Input
+                  type="date"
+                  value={paidAt}
+                  onChange={(event) => setPaidAt(event.target.value)}
+                  required
+                />
+              </Field>
+              <Field label="Ngày tính doanh thu" hint="Để trống dùng cấu hình hệ thống.">
+                <Input
+                  type="date"
+                  value={revenueDate}
+                  onChange={(event) => setRevenueDate(event.target.value)}
+                />
+              </Field>
+              <Field label="Phương thức thanh toán">
+                <Select value={method} onChange={(event) => setMethod(event.target.value)}>
+                  {['Tiền mặt', 'Chuyển khoản', 'QR Code', 'Khác'].map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Field label="Nhân viên thu" hint="Tự động ghi theo tài khoản đang đăng nhập.">
-              <Input value={user?.fullName ?? ''} readOnly aria-readonly="true" />
-            </Field>
-            <Field label="Số tiền đã thu (đ)" required>
-              <Input
-                inputMode="numeric"
-                placeholder="VD: 5.000.000"
-                className="text-base font-semibold"
-                value={amount}
-                onChange={(event) => {
-                  const digits = event.target.value.replace(/\D/g, '');
-                  setAmount(digits ? Number(digits).toLocaleString('vi-VN') : '');
-                }}
-                required
-              />
-            </Field>
-            <Field label="Ngày thu tiền" required>
-              <Input type="date" value={paidAt} onChange={(event) => setPaidAt(event.target.value)} required />
-            </Field>
-            <Field label="Ngày tính doanh thu" hint="Để trống để áp dụng cấu hình hệ thống.">
-              <Input
-                type="date"
-                value={revenueDate}
-                onChange={(event) => setRevenueDate(event.target.value)}
-              />
-            </Field>
-            <Field label="Phương thức thanh toán">
-              <Select value={method} onChange={(event) => setMethod(event.target.value)}>
-                {['Tiền mặt', 'Chuyển khoản', 'QR Code', 'Khác'].map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <Field label="Ghi chú" className="flex-1">
+          <div className="grid items-end gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_220px]">
+            <Field label="Ghi chú">
               <Textarea
-                rows={2}
+                rows={1}
+                className="min-h-[42px] resize-y"
                 placeholder="Nội dung chuyển khoản, đợt thanh toán..."
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
               />
             </Field>
-            <Button type="submit" icon={Plus} loading={saving} className="sm:mb-0.5">
+            <Button type="submit" icon={Plus} loading={saving} className="h-[42px] w-full">
               Ghi nhận khoản thu
             </Button>
           </div>

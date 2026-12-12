@@ -9,3 +9,4 @@ coverage/
 frontend/dist/
 backend/dist/
 ._*
+.vercel
