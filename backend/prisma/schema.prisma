@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================= ENUMS =============================
+
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CustomerStatus {
+  ACTIVE
+  CONVERTED
+  LOST
+}
+
+enum PaymentStatus {
+  VALID
+  VOID
+}
+
+enum PeriodStatus {
+  OPEN
+  CLOSED
+}
+
+// ============================= AUTH / USERS =============================
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  fullName        String
+  role            Role     @default(STAFF)
+  canConfigureKpi Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  employee        Employee?
+  auditLogs       AuditLog[] @relation("AuditActor")
+  createdCustomers Customer[] @relation("CustomerCreatedBy")
+  updatedCustomers Customer[] @relation("CustomerUpdatedBy")
+  createdPayments Payment[] @relation("PaymentCreatedBy")
+  updatedPayments Payment[] @relation("PaymentUpdatedBy")
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("users")
+}
+
+// Ma trận quyền theo vai trò (seed sẵn, dùng để tra cứu/audit;
+// phần kiểm tra thực tế được thực thi trong RolesGuard + scope service).
+model RolePermission {
+  role       Role
+  permission String
+  @@id([role, permission])
+  @@map("role_permissions")
+}
+
+// ============================= EMPLOYEES / TEAMS =============================
+
+model Employee {
+  id              String          @id @default(cuid())
+  code            String          @unique
+  fullName        String
+  email           String?
+  phone           String?
+  position        String?
+  startDate       DateTime?       @db.Date
+  endDate         DateTime?       @db.Date
+  status          EmployeeStatus  @default(ACTIVE)
+  userId          String?         @unique
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teamAssignments EmployeeTeamAssignment[]
+  customers       Customer[]      @relation("CustomerOwner")
+  transfersFrom   CustomerAssignment[] @relation("TransferFrom")
+  transfersTo     CustomerAssignment[] @relation("TransferTo")
+  payments        Payment[]       @relation("PaymentEmployee")
+  kpiTargets      KpiTarget[]
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([status])
+  @@index([fullName])
+  @@map("employees")
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  members     EmployeeTeamAssignment[]
+  kpiTargets  KpiTarget[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("teams")
+}
+
+model EmployeeTeamAssignment {
+  id         String    @id @default(cuid())
+  employeeId String
+  teamId     String
+  startDate  DateTime? @db.Date
+  endDate    DateTime? @db.Date
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([teamId])
+  @@index([employeeId])
+  @@map("employee_team_assignments")
+}
+
+// ============================= CUSTOMERS =============================
+
+model Customer {
+  id                   String         @id @default(cuid())
+  code                 String         @unique
+  registeredAt         DateTime       @db.Date
+  employeeId           String
+  employee             Employee       @relation("CustomerOwner", fields: [employeeId], references: [id])
+  fullName             String
+  phone                String
+  email                String?
+  address              String?
+  identityNumber       String?
+  source               String?
+  course               String?
+  educationType        String?
+  consultationLevelId  String?
+  consultationLevel    ConsultationLevel? @relation(fields: [consultationLevelId], references: [id], onDelete: SetNull)
+  revenueDate          DateTime?      @db.Date
+  status               CustomerStatus @default(ACTIVE)
+  notes                String?
+  createdById          String?
+  createdBy            User?          @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById          String?
+  updatedBy            User?          @relation("CustomerUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  payments             Payment[]
+  assignments          CustomerAssignment[]
+  createdAt            DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([employeeId])
+  @@index([phone])
+  @@index([identityNumber])
+  @@index([registeredAt])
+  @@index([revenueDate])
+  @@index([educationType])
+  @@index([course])
+  @@index([status])
+  @@index([consultationLevelId])
+  @@map("customers")
+}
+
+// Lịch sử chuyển giao nhân viên phụ trách
+model CustomerAssignment {
+  id             String   @id @default(cuid())
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fromEmployeeId String?
+  fromEmployee   Employee? @relation("TransferFrom", fields: [fromEmployeeId], references: [id], onDelete: SetNull)
+  toEmployeeId   String?
+  toEmployee     Employee? @relation("TransferTo", fields: [toEmployeeId], references: [id], onDelete: SetNull)
+  changedById    String?
+  note           String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([customerId])
+  @@index([createdAt])
+  @@map("customer_assignments")
+}
+
+// ============================= PAYMENTS =============================
+
+model Payment {
+  id           String        @id @default(cuid())
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  employeeId   String
+  employee     Employee      @relation("PaymentEmployee", fields: [employeeId], references: [id])
+  amount       Decimal       @db.Decimal(15, 2)
+  paidAt       DateTime      @db.Timestamptz(3)
+  revenueDate  DateTime?     @db.Date
+  method       String?
+  note         String?
+  status       PaymentStatus @default(VALID)
+  createdById  String?
+  createdBy    User?         @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  String?
+  updatedBy    User?         @relation("PaymentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  voidedAt     DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([customerId])
+  @@index([employeeId])
+  @@index([paidAt])
+  @@index([status])
+  @@map("payments")
+}
+
+// ============================= KPI =============================
+
+model KpiYear {
+  id          String      @id @default(cuid())
+  name        String
+  year        Int
+  totalTarget Decimal     @db.Decimal(15, 2)
+  note        String?
+  createdById String?
+  periods     KpiPeriod[]
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@unique([year], map: "kpi_years_year_key")
+  @@map("kpi_years")
+}
+
+model KpiPeriod {
+  id           String       @id @default(cuid())
+  kpiYearId    String
+  kpiYear      KpiYear      @relation(fields: [kpiYearId], references: [id], onDelete: Cascade)
+  name         String
+  startDate    DateTime     @db.Date
+  endDate      DateTime     @db.Date
+  targetAmount Decimal      @db.Decimal(15, 2)
+  status       PeriodStatus @default(OPEN)
+  note         String?
+  lockedAt     DateTime?    @db.Timestamptz(3)
+  lockedById   String?
+  createdById  String?
+  targets      KpiTarget[]
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([kpiYearId])
+  @@index([startDate])
+  @@index([endDate])
+  @@index([status])
+  @@map("kpi_periods")
+}
+
+model KpiTarget {
+  id         String    @id @default(cuid())
+  periodId   String
+  period     KpiPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  teamId     String?
+  team       Team?     @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  amount     Decimal   @db.Decimal(15, 2)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([periodId, employeeId], map: "kpi_targets_period_employee_key")
+  @@unique([periodId, teamId], map: "kpi_targets_period_team_key")
+  @@index([periodId])
+  @@index([employeeId])
+  @@index([teamId])
+  @@map("kpi_targets")
+}
+
+model ConsultationLevel {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  name        String
+  description String?
+  color       String     @default("#64748b")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  customers   Customer[]
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@map("consultation_levels")
+}
+
+// ============================= AUDIT / SETTINGS =============================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  entity    String
+  entityId  String?
+  action    String
+  actorId   String?
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("settings")
+}

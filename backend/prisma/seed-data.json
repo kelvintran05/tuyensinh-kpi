@@ -1,0 +1,970 @@
+[
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-01",
+    "fullName": "MINH",
+    "course": null,
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-05",
+    "fullName": "TRIỆU QUANG PHI",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-07",
+    "fullName": "THƯƠNG TRẦN",
+    "course": "SC/NH – Bếp Hoa",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-07",
+    "fullName": "QUAN CHI LÂM",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "E",
+    "amount": 7560000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-08",
+    "fullName": "LÊ TẤN TRIỂN",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-09",
+    "fullName": "EVIAN",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-09",
+    "fullName": "HỒNG NGHI",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-09",
+    "fullName": "NGUYỄN KHÁNH HÀ",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "E",
+    "amount": 10800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-05",
+    "fullName": "LƯƠNG THẢO QUỲNH NHƯ",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "E",
+    "amount": 2680000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-07",
+    "fullName": "NGUYỄN MẠNH KHAN",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "E",
+    "amount": 7560000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-12",
+    "fullName": "DHP",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-13",
+    "fullName": "CÔNG TY TNHH A1Z GLOBAL",
+    "course": "DOANH NGHIỆP",
+    "level": "E",
+    "amount": 77400000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-16",
+    "fullName": "NGUYỄN TUẤN THẮNG",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "D",
+    "amount": 4400000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-16",
+    "fullName": "NGUYỄN KHÁNH HỒNG",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "E",
+    "amount": 9720000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-19",
+    "fullName": "MINH TRANG",
+    "course": "BẾP BÁNH",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-22",
+    "fullName": "XUYÊN",
+    "course": "BẾP",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-22",
+    "fullName": "TUYỀN NGUYỄN",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-22",
+    "fullName": "TUYẾT DOANH NGHIỆP",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 13000000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-22",
+    "fullName": "HELENA",
+    "course": "SC/NH – Bartender",
+    "level": "A",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-26",
+    "fullName": "KIM HOÀN",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-26",
+    "fullName": "NHÂN",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-26",
+    "fullName": "NGHĨA",
+    "course": "ỐC",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-27",
+    "fullName": "CHÂU NGUYỄN",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-27",
+    "fullName": "Lan Hương",
+    "course": "BẾP BÁNH",
+    "level": "E",
+    "amount": 12800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-27",
+    "fullName": "Nguyễn Hoàng Nam",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 5000000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-10-30",
+    "fullName": "TUYẾT DOANH NGHIỆP",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 3900000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-02",
+    "fullName": "Tiến Phong",
+    "course": "BẾP BÁNH",
+    "level": "E",
+    "amount": 12800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-04",
+    "fullName": "TUYẾT DOANH NGHIỆP",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 1300000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-04",
+    "fullName": "BÙI THỊ THU THẢO (DANIEL)",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "E",
+    "amount": 12800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-10",
+    "fullName": "TRẦN LIÊN QUẾ HƯƠNG",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "E",
+    "amount": 8800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-17",
+    "fullName": "NGUYỄN THỊ DIỄM TRINH",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 8800000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-18",
+    "fullName": "TRẦN THỊ KIỂU DIỄM",
+    "course": "QTBAT",
+    "level": "D",
+    "amount": 15695000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-25",
+    "fullName": "CÔNG TY THÀNH ĐÔ",
+    "course": "BẾP TRƯỞNG",
+    "level": "E",
+    "amount": 14220000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-11-25",
+    "fullName": "PHẠM QUỐC KHANH",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "E",
+    "amount": 8360000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-12-03",
+    "fullName": "TRẦN VĂN HẢI (THỤY)",
+    "course": "QTBAT ONLIN",
+    "level": "E",
+    "amount": 28251000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-12-03",
+    "fullName": "LÊ QUANG TÙNG (THỤY)",
+    "course": "QTBAT ONLIN",
+    "level": "D",
+    "amount": 1749000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-12-11",
+    "fullName": "NGUYỄN TUẤN THẮNG",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "E",
+    "amount": 4400000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-12-11",
+    "fullName": "QUAN VĨ BỒI",
+    "course": "QTBAT ONLIN",
+    "level": "D",
+    "amount": 5000000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-03",
+    "fullName": "NAV VIỆT",
+    "course": "QUẢN LÍ BẾP ĂN",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-05",
+    "fullName": "THANH XUÂN",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-05",
+    "fullName": "NGỌC NGUYỄN",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-06",
+    "fullName": "LÊ THỊ HOÀNG ANH",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-07",
+    "fullName": "MS. MELINDA",
+    "course": null,
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-07",
+    "fullName": "LÊ TRẦN PHI TRƯỜNG- ANDY",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-07",
+    "fullName": "MINH TỐNG",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-09",
+    "fullName": "NGUYỄN ĐẠT",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-09",
+    "fullName": "NGUYỄN TÚ",
+    "course": "QUẢN LÍ BẾP ĂN",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-09",
+    "fullName": "ĐĂNG NHẬT",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-09",
+    "fullName": "TƯỜNG VI",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-09",
+    "fullName": "NHI NHÍ NHẢNH- TRIỂN CHIÊU",
+    "course": null,
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-12",
+    "fullName": "PHƯƠNG THANH",
+    "course": "SC/NH – Bếp Chay",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-12",
+    "fullName": "VÕ KIM THANH",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-13",
+    "fullName": "TRẦN HOA NHI",
+    "course": "HỌC CẤP 3",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-13",
+    "fullName": "THUẬN HUỲNH",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-16",
+    "fullName": "PHẠM VĂN CƯỜNG",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-16",
+    "fullName": "NGÔ ĐÌNH THÀNH",
+    "course": "SC/NH: QUẢN LÍ BẾP ĂN NHÀ TRƯỜNG",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-19",
+    "fullName": "TRẦN LINH",
+    "course": "QUẢN LÍ NHÀ HÀNG",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-22",
+    "fullName": "UYÊN HOÀNG",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-22",
+    "fullName": "NGUYỄN HOÀNG VIỆT",
+    "course": "QTBAT (DN5)",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-23",
+    "fullName": "HUYỀN LY",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-26",
+    "fullName": "TRẦN NGUYỄN PHƯƠNG THẢO",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-26",
+    "fullName": "DAO NGUYEN",
+    "course": null,
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-27",
+    "fullName": "THU HƯƠNG",
+    "course": "SC/NH – Quản lí khách sạn và resort, BẾP VN",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-10-28",
+    "fullName": "NHUNG",
+    "course": "BẾP BÁNH",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-04",
+    "fullName": "DĐĂNG KHOA",
+    "course": "TC – Quản trị dịch vụ giải trí thể thao",
+    "level": "D",
+    "amount": 2958000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-16",
+    "fullName": "HOÀNG KIM TRANG",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 7920000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-16",
+    "fullName": "NGUYỄN HOÀNG MINH PHÚ",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 7920000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-20",
+    "fullName": "PHẠM THỊ THI",
+    "course": "KTCBMA",
+    "level": "E",
+    "amount": 4000000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-26",
+    "fullName": "Huỳnh Phước Thiện",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 8800000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-11-28",
+    "fullName": "THANH THẢO",
+    "course": "CHUYÊN ĐỀ TIỆC CƯỚI",
+    "level": "D",
+    "amount": 6400000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-12-07",
+    "fullName": "THANH THẢO",
+    "course": "CHUYÊN ĐỀ TIỆC CƯỚI",
+    "level": "E",
+    "amount": 6400000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-12-10",
+    "fullName": "HỒNG SƠN",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 4000000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-01",
+    "fullName": "NGUYỄN TẤN LỢI",
+    "course": "TC – Quản trị khách sạn",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-05",
+    "fullName": "ĐINH NGỌC",
+    "course": null,
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-05",
+    "fullName": "TRẦN HÒA",
+    "course": "SC/NH – Bếp Chay",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-05",
+    "fullName": "ANNIE",
+    "course": "SC/NH – Bếp Chay",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-06",
+    "fullName": "HOÀNG HUY",
+    "course": "TC – Kỹ thuật chế biến món ăn",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-06",
+    "fullName": "NGỌC ÁNH",
+    "course": "SC/NH – Nghiệp vụ lễ tân khách sạn",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-07",
+    "fullName": "THẢO PHƯƠNG",
+    "course": "Cơm trưa văn phòng",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-07",
+    "fullName": "THANH NGUYỄN",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-09",
+    "fullName": "KIM THOA",
+    "course": "BẾP ĂN CÔNG NGHIỆP",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-09",
+    "fullName": "MINH TÂM",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-12",
+    "fullName": "LẠI THỊ MAI ANH",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-12",
+    "fullName": "SUBBOP",
+    "course": "SC/NH – Bếp Chay",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-12",
+    "fullName": "TÀI LÊ",
+    "course": "TC – Quản trị khách sạn",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-13",
+    "fullName": "NHẤT TÂM",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-16",
+    "fullName": "BÍCH VÂN (chị vân)",
+    "course": "QUẢN LÍ BẾP ĂN NT",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-16",
+    "fullName": "PHƯƠNG THANH",
+    "course": "TRUNG CẤP",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-18",
+    "fullName": "HƯƠNG GIANG",
+    "course": "TRUNG CẤP",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-19",
+    "fullName": "SĨ KHOA",
+    "course": "TRUNG CẤP",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-19",
+    "fullName": "HÒA PHAN",
+    "course": "DIMSUM",
+    "level": "D",
+    "amount": 6400000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-19",
+    "fullName": "MỸ NHÀN",
+    "course": "BỔ SUNG HỌC PHÍ TC",
+    "level": "D",
+    "amount": 5800000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-22",
+    "fullName": "Tào Minh Thông",
+    "course": "SC/NH – Bếp Nhật",
+    "level": "E",
+    "amount": 9720000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-22",
+    "fullName": "QUYÊN QUYÊN",
+    "course": "SC/NH – Quản lí nhà hàng",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "NGÔ DUNG",
+    "course": "SC/NH – Bartender",
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "LÊ MINH HỒNG",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "ZỊT",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "DIỄM PHƯỢNG",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "DĐÀO NGUYỄN",
+    "course": null,
+    "level": "F",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-24",
+    "fullName": "THỎ NGỌC",
+    "course": "SC/NH – Quản lí khách sạn và resort",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-26",
+    "fullName": "PHI YẾN",
+    "course": "QLBA",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-27",
+    "fullName": "VÂN NGUYỄN",
+    "course": "CẮT TỈA RAU CỦ",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-27",
+    "fullName": "PHƯƠNG TRẦN",
+    "course": "SC/NH – Bếp Chay",
+    "level": "C",
+    "amount": 0
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-30",
+    "fullName": "ANH KỲ",
+    "course": "TC – Kỹ thuật chế biến món ăn",
+    "level": "E",
+    "amount": 38410000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-10-30",
+    "fullName": "HÒA PHAN",
+    "course": "DIMSUM",
+    "level": "E",
+    "amount": 6400000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-11-14",
+    "fullName": "TRƯƠNG THỊ TRÚC MAI",
+    "course": "PHA CHẾ TỔNG HỢP",
+    "level": "D",
+    "amount": 4400000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-11-30",
+    "fullName": "BĂNG BĂNG",
+    "course": "BẾP ÂU Á",
+    "level": "E",
+    "amount": 8800000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-11-30",
+    "fullName": "DOANH DOANH",
+    "course": "BẾP ÂU Á",
+    "level": "E",
+    "amount": 7920000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-02",
+    "fullName": "LÊ NGUYỄN THANH THIÊN",
+    "course": "TC – Quản trị khách sạn",
+    "level": "D",
+    "amount": 10800000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-02",
+    "fullName": "TRẦN THẢO NGHI",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "E",
+    "amount": 8800000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-04",
+    "fullName": "Chị Mai (nguyễn thị hồng diệu)",
+    "course": "QTBAT",
+    "level": "D",
+    "amount": 15695000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-05",
+    "fullName": "PHAN TẤN KHOA",
+    "course": "BẾP BÁNH",
+    "level": "D",
+    "amount": 1000000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-05",
+    "fullName": "ĐỖ BÁ DŨNG",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 12600000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-07",
+    "fullName": "TRƯƠNG THỊ TRÚC MAI",
+    "course": "SC/NH – Pha chế tổng hợp",
+    "level": "E",
+    "amount": 4400000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-10",
+    "fullName": "PHAN TẤN KHOA",
+    "course": "BẾP BÁNH",
+    "level": "E",
+    "amount": 11800000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-10",
+    "fullName": "HỒNG PHONG",
+    "course": "SC/NH – Bếp Âu–Á",
+    "level": "E",
+    "amount": 4000000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-10",
+    "fullName": "NGUYỄN THỊ NGỌC GIÀU",
+    "course": "QTBAT",
+    "level": "C",
+    "amount": 15695000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-11",
+    "fullName": "NGUYỄN THỊ THU TÂM",
+    "course": "SC/NH – Bếp Việt Nam",
+    "level": "E",
+    "amount": 7040000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-11",
+    "fullName": "NGUYỄN THỊ THU TÂM",
+    "course": "QLBANT",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-11",
+    "fullName": "LÊ THỊ KIM ÚT",
+    "course": "QLBANT",
+    "level": "E",
+    "amount": 2500000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-11",
+    "fullName": "PHẠM LAN TIÊN",
+    "course": "QTBAT K29",
+    "level": "D",
+    "amount": 5000000
+  }
+]
