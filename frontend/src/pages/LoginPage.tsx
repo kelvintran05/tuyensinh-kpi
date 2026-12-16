@@ -47,28 +47,49 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-900 px-4 py-10">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl" />
+    <div className="login-shell">
+      <div className="login-grid-overlay" aria-hidden="true" />
+      <span className="login-orb login-orb-1" aria-hidden="true" />
+      <span className="login-orb login-orb-2" aria-hidden="true" />
+      <span className="login-orb login-orb-3" aria-hidden="true" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:grid-cols-[1.05fr_1fr]">
-        <div className="hidden flex-col justify-between bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 p-10 text-white lg:flex">
+      <div className="login-panel lg:grid-cols-[1.05fr_1fr]">
+        <div className="login-aside">
           <div>
-            <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 shadow-lg shadow-brand-900/50">
+            <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 shadow-lg ring-1 ring-white/25">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-300">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-200">
               Hệ thống nội bộ
             </p>
             <h1 className="mt-3 text-3xl font-bold leading-tight">
               Theo dõi tuyển sinh Việt Giao
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-slate-300">
+            <p className="mt-4 text-sm leading-relaxed text-slate-200">
               Ghi nhận khách hàng được tư vấn, tiền đã thu và xem kết quả tổng hợp theo từng
               nhân viên trong một màn hình gọn nhẹ.
             </p>
 
-            <ul className="mt-8 space-y-3 text-sm text-slate-200">
+            <div className="login-metric-grid">
+              <div className="login-metric">
+                <strong>37+</strong>
+                <span>Khóa học đang tư vấn</span>
+              </div>
+              <div className="login-metric">
+                <strong>3</strong>
+                <span>Nhân viên theo dõi</span>
+              </div>
+              <div className="login-metric">
+                <strong>A–F</strong>
+                <span>Mức độ tư vấn</span>
+              </div>
+              <div className="login-metric">
+                <strong>Realtime</strong>
+                <span>KPI theo tháng</span>
+              </div>
+            </div>
+
+            <ul className="mt-7 space-y-3 text-sm text-slate-200">
               {[
                 'Nhập ngày, nhân viên, khách hàng và khóa học tư vấn',
                 'Theo dõi mức tư vấn A–F và số tiền đã thu',
@@ -86,7 +107,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="p-6 sm:p-9">
+        <div className="login-form-panel">
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
               <GraduationCap className="h-6 w-6" />
@@ -137,7 +158,14 @@ export default function LoginPage() {
             {formError ? (
               <Alert type="error" showIcon message={formError} style={{ marginBottom: 16 }} />
             ) : null}
-            <Button type="primary" htmlType="submit" loading={loading} icon={<LogIn size={16} />} block>
+            <Button
+              className="login-submit"
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              icon={<LogIn size={16} />}
+              block
+            >
               Đăng nhập
             </Button>
           </Form>
@@ -150,10 +178,10 @@ export default function LoginPage() {
               {DEMO_ACCOUNTS.map((account) => (
                 <Button
                   key={account.email}
+                  className="login-demo-btn"
                   block
                   type="default"
                   onClick={() => form.setFieldsValue({ email: account.email, password: account.password })}
-                  style={{ height: 'auto', padding: '9px 12px', textAlign: 'left' }}
                 >
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="min-w-0">

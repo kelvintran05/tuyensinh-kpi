@@ -7,6 +7,7 @@ import { SettingsService } from '../settings/settings-core.module';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AuthUser } from '../common/types';
 import { formatDateOnly, formatVNDate, parseDateOnly } from '../common/utils/date.util';
+import { COURSE_CATALOG } from '../common/course-catalog';
 import { AnalyticsQueryDto } from '../analytics/dto';
 import { ExportKpiEntriesDto, ExportReportDto, ReportType } from './dto';
 
@@ -42,7 +43,7 @@ export class ReportsService {
 
   async options(user: AuthUser) {
     const scopeFilter = await this.scope.employeeFilter(user);
-    const [customers, levels, years, educationTypes] = await Promise.all([
+    const [customers, levels, years, educationTypes, catalog] = await Promise.all([
       this.prisma.customer.findMany({
         where: scopeFilter,
         select: { course: true, educationType: true },
@@ -51,9 +52,17 @@ export class ReportsService {
       this.prisma.consultationLevel.findMany({ orderBy: { sortOrder: 'asc' } }),
       this.prisma.kpiYear.findMany({ select: { year: true, name: true }, orderBy: { year: 'desc' } }),
       this.settings.getEducationTypes(),
+      this.prisma.courseCatalog.findMany({
+        where: { isActive: true },
+        select: { label: true },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      }),
     ]);
     const courses = Array.from(
-      new Set(customers.map((c) => c.course).filter((c): c is string => !!c)),
+      new Set([
+        ...catalog.map((c) => c.label),
+        ...customers.map((c) => c.course).filter((c): c is string => !!c),
+      ]),
     ).sort();
     return { courses, levels, years, educationTypes };
   }
@@ -183,6 +192,36 @@ export class ReportsService {
         this.money(entry.amount),
       ]),
       ['TỔNG CỘNG', `${entries.length} khách`, '', '', '', this.money(totalAmount)],
+    );
+
+    const courseCatalog = await this.prisma.courseCatalog.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+    const catalogRows = courseCatalog.length
+      ? courseCatalog.map((course) => ({
+          educationType: course.educationType,
+          name: course.name,
+          label: course.label,
+        }))
+      : COURSE_CATALOG;
+    const catalog = workbook.addWorksheet('Danh mục khóa học');
+    const catalogStart = this.addHeader(
+      catalog,
+      'DANH MỤC KHÓA HỌC',
+      rangeLabel,
+      filterLabel,
+      user,
+      3,
+    );
+    this.addTable(
+      catalog,
+      catalogStart,
+      [
+        { header: 'Hệ đào tạo', width: 26 },
+        { header: 'Ngành / khóa học', width: 38 },
+        { header: 'Tên trong danh sách chọn', width: 46 },
+      ],
+      catalogRows.map((course) => [course.educationType, course.name, course.label]),
     );
 
     const buffer = Buffer.from(await workbook.xlsx.writeBuffer());

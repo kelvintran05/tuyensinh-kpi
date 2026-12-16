@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import seedData from './seed-data.json';
+import { COURSE_CATALOG } from '../src/common/course-catalog';
 
 const prisma = new PrismaClient();
 const date = (value: string) => new Date(`${value}T00:00:00.000Z`);
@@ -16,6 +17,11 @@ type SeedCustomer = {
 };
 
 async function main() {
+  await prisma.courseCatalog.createMany({
+    data: COURSE_CATALOG.map((course, index) => ({ ...course, sortOrder: index + 1 })),
+    skipDuplicates: true,
+  });
+
   const existingCustomerCount = await prisma.customer.count();
   if (existingCustomerCount > 0) {
     console.log(`Production đã có ${existingCustomerCount} khách hàng, bỏ qua seed.`);

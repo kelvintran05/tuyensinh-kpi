@@ -4,7 +4,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.module';
 import { AuthUser } from '../common/types';
 import { SettingsService } from './settings-core.module';
-import { CreateConsultationLevelDto, UpdateConsultationLevelDto } from './dto';
+import {
+  CreateConsultationLevelDto,
+  CreateCourseCatalogDto,
+  UpdateConsultationLevelDto,
+  UpdateCourseCatalogDto,
+} from './dto';
 
 const ALLOWED_SETTINGS = new Set([
   'revenueDateMode',
@@ -118,6 +123,110 @@ export class SettingsAdminService {
       after: level,
     });
     return level;
+  }
+
+  listCourses(includeInactive = true) {
+    return this.prisma.courseCatalog.findMany({
+      where: includeInactive ? undefined : { isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+  }
+
+  async createCourse(dto: CreateCourseCatalogDto, user: AuthUser) {
+    const educationType = dto.educationType.trim();
+    const name = dto.name.trim();
+    const label = dto.label.trim();
+    if (!educationType || !name || !label) {
+      throw new BadRequestException('Hệ đào tạo, tên khóa học và tên danh sách chọn không được để trống');
+    }
+    const existing = await this.prisma.courseCatalog.findUnique({ where: { label } });
+    if (existing) throw new ConflictException('Tên khóa học trong danh sách chọn đã tồn tại');
+
+    const course = await this.prisma.courseCatalog.create({
+      data: {
+        educationType,
+        name,
+        label,
+        sortOrder: dto.sortOrder ?? 0,
+        isActive: dto.isActive ?? true,
+      },
+    });
+    await this.audit.log({
+      actor: user,
+      entity: 'CourseCatalog',
+      entityId: course.id,
+      action: 'CREATE',
+      after: course,
+    });
+    return course;
+  }
+
+  async updateCourse(id: string, dto: UpdateCourseCatalogDto, user: AuthUser) {
+    const existing = await this.prisma.courseCatalog.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Không tìm thấy khóa học');
+
+    const educationType = dto.educationType !== undefined ? dto.educationType.trim() : undefined;
+    const name = dto.name !== undefined ? dto.name.trim() : undefined;
+    const label = dto.label !== undefined ? dto.label.trim() : undefined;
+    if (
+      (educationType !== undefined && !educationType) ||
+      (name !== undefined && !name) ||
+      (label !== undefined && !label)
+    ) {
+      throw new BadRequestException('Hệ đào tạo, tên khóa học và tên danh sách chọn không được để trống');
+    }
+    if (label && label !== existing.label) {
+      const dup = await this.prisma.courseCatalog.findUnique({ where: { label } });
+      if (dup) throw new ConflictException('Tên khóa học trong danh sách chọn đã tồn tại');
+    }
+
+    const course = await this.prisma.$transaction(async (tx) => {
+      if (label && label !== existing.label) {
+        await tx.customer.updateMany({
+          where: { course: existing.label },
+          data: { course: label },
+        });
+      }
+      return tx.courseCatalog.update({
+        where: { id },
+        data: {
+          ...(educationType !== undefined ? { educationType } : {}),
+          ...(name !== undefined ? { name } : {}),
+          ...(label !== undefined ? { label } : {}),
+          ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
+          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+        },
+      });
+    });
+    await this.audit.log({
+      actor: user,
+      entity: 'CourseCatalog',
+      entityId: id,
+      action: 'UPDATE',
+      before: existing,
+      after: course,
+    });
+    return course;
+  }
+
+  async deleteCourse(id: string, user: AuthUser) {
+    const existing = await this.prisma.courseCatalog.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Không tìm thấy khóa học');
+    const used = await this.prisma.customer.count({ where: { course: existing.label } });
+    if (used > 0) {
+      throw new BadRequestException(
+        `Khóa học đang được dùng cho ${used} khách hàng. Hãy chuyển sang ngưng sử dụng thay vì xóa.`,
+      );
+    }
+    await this.prisma.courseCatalog.delete({ where: { id } });
+    await this.audit.log({
+      actor: user,
+      entity: 'CourseCatalog',
+      entityId: id,
+      action: 'DELETE',
+      before: existing,
+    });
+    return { message: 'Đã xóa khóa học' };
   }
 
   async deleteLevel(id: string, user: AuthUser) {

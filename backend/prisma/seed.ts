@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import seedData from './seed-data.json';
+import { COURSE_CATALOG } from '../src/common/course-catalog';
 
 const prisma = new PrismaClient();
 
@@ -31,6 +32,7 @@ async function main() {
   await prisma.employee.deleteMany();
   await prisma.user.deleteMany();
   await prisma.consultationLevel.deleteMany();
+  await prisma.courseCatalog.deleteMany();
   await prisma.setting.deleteMany();
   await prisma.rolePermission.deleteMany();
 
@@ -123,6 +125,9 @@ async function main() {
     { code: 'F', name: 'Chuyển ca', description: 'Chuyển ca hoặc không tiếp tục', color: '#ef4444', sortOrder: 6 },
   ];
   await prisma.consultationLevel.createMany({ data: levels });
+  await prisma.courseCatalog.createMany({
+    data: COURSE_CATALOG.map((course, index) => ({ ...course, sortOrder: index + 1 })),
+  });
   const levelRecords = await prisma.consultationLevel.findMany();
   const levelId = (code: string) => levelRecords.find((level) => level.code === code)?.id;
 

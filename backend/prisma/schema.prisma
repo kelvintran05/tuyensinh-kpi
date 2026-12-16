@@ -284,6 +284,21 @@ model MonthlyKpiTarget {
   @@map("monthly_kpi_targets")
 }
 
+model CourseCatalog {
+  id            String   @id @default(cuid())
+  educationType String
+  name          String
+  label         String   @unique
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([educationType])
+  @@index([sortOrder])
+  @@map("course_catalog")
+}
+
 model ConsultationLevel {
   id          String     @id @default(cuid())
   code        String     @unique

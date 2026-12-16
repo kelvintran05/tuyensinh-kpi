@@ -29,9 +29,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             locale={viVN}
             theme={{
               token: {
-                colorPrimary: '#137a62',
-                colorSuccess: '#137a62',
-                borderRadius: 10,
+                colorPrimary: '#0d9488',
+                colorInfo: '#2563eb',
+                colorSuccess: '#16a34a',
+                colorWarning: '#f59e0b',
+                borderRadius: 12,
                 fontFamily: "'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
                 controlHeight: 40,
               },
