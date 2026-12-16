@@ -225,8 +225,10 @@ function EntryTable({
     {
       title: 'Khóa học tư vấn',
       dataIndex: 'course',
-      width: 170,
-      render: (course: string | null) => course || '—',
+      width: 230,
+      render: (course: string | null) => (
+        <span className="kpi-course-value">{course || '—'}</span>
+      ),
     },
     {
       title: 'Mức độ',
@@ -265,7 +267,7 @@ function EntryTable({
           columns={columns}
           dataSource={filteredEntries}
           pagination={{ pageSize: 10, showSizeChanger: false }}
-          scroll={{ x: 760 }}
+          scroll={{ x: 900 }}
           locale={{ emptyText: <Empty description="Chưa có khách hàng trong kỳ này" /> }}
         />
       ) : (
@@ -297,7 +299,7 @@ function EntryTable({
                   )}
                   dataSource={employeeEntries}
                   pagination={{ pageSize: 6, showSizeChanger: false }}
-                  scroll={{ x: 650 }}
+                  scroll={{ x: 780 }}
                   locale={{ emptyText: 'Chưa có dữ liệu' }}
                 />
               </Card>
@@ -442,32 +444,21 @@ function EmployeeEntryGrid({
     }
   };
 
-  const draftRow: GridEntry = {
-    id: `draft-${employee.id}`,
-    date: draft.date,
-    employeeId: employee.id,
-    employeeName: employee.fullName,
-    customerName: draft.customerName,
-    course: draft.course,
-    levelCode: draft.levelCode,
-    amount: draft.amount,
-    isDraft: true,
-  };
+  const isEditing = Boolean(editingId);
 
   const columns: ColumnsType<GridEntry> = [
     {
       title: 'Ngày',
       dataIndex: 'date',
-      width: 118,
+      width: 136,
       render: (_value: string, record) => {
         const values = rowDraft(record);
         return values ? (
           <DatePicker
-            size="small"
             value={dayjs(values.date)}
             format="DD/MM/YYYY"
             allowClear={false}
-            disabled={Boolean(editingId && record.isDraft)}
+            style={{ width: '100%' }}
             onChange={(date: Dayjs | null) =>
               date && updateRowDraft(record, 'date', date.format('YYYY-MM-DD'))
             }
@@ -480,15 +471,13 @@ function EmployeeEntryGrid({
     {
       title: 'Tên khách hàng',
       dataIndex: 'customerName',
-      width: 155,
+      width: 200,
       render: (value: string, record) => {
         const values = rowDraft(record);
         return values ? (
           <Input
-            size="small"
             value={values.customerName}
-            placeholder="Nhập tên"
-            disabled={Boolean(editingId && record.isDraft)}
+            placeholder="Nhập tên khách hàng"
             onChange={(event) => updateRowDraft(record, 'customerName', event.target.value)}
           />
         ) : (
@@ -499,37 +488,35 @@ function EmployeeEntryGrid({
     {
       title: 'Khóa học tư vấn',
       dataIndex: 'course',
-      width: 155,
+      width: 300,
       render: (value: string | null, record) => {
         const values = rowDraft(record);
         return values ? (
           <AutoComplete
-            size="small"
             value={values.course}
             options={COURSE_OPTIONS.map((course) => ({ value: course }))}
-            placeholder="Khóa học"
-            disabled={Boolean(editingId && record.isDraft)}
-            onChange={(course) => updateRowDraft(record, 'course', course)}
+            placeholder="Chọn hoặc nhập khóa học"
+            popupMatchSelectWidth={false}
+            allowClear
+            onChange={(course) => updateRowDraft(record, 'course', course ?? '')}
             style={{ width: '100%' }}
           />
         ) : (
-          value || '—'
+          <span className="kpi-course-value">{value || '—'}</span>
         );
       },
     },
     {
       title: 'Mức độ',
       dataIndex: 'levelCode',
-      width: 94,
+      width: 96,
       render: (level: string, record) => {
         const values = rowDraft(record);
         return values ? (
           <Select
-            size="small"
             value={values.levelCode || undefined}
             options={LEVEL_OPTIONS}
             placeholder="A–F"
-            disabled={Boolean(editingId && record.isDraft)}
             onChange={(value: string) => updateRowDraft(record, 'levelCode', value)}
             style={{ width: '100%' }}
           />
@@ -542,12 +529,11 @@ function EmployeeEntryGrid({
       title: 'Tiền đã thu (đ)',
       dataIndex: 'amount',
       align: 'right',
-      width: 132,
+      width: 150,
       render: (amount: number, record) => {
         const values = rowDraft(record);
         return values ? (
           <InputNumber
-            size="small"
             min={0}
             precision={0}
             controls={false}
@@ -556,7 +542,6 @@ function EmployeeEntryGrid({
             parser={parseCurrencyInput}
             placeholder="0"
             className="kpi-currency-input"
-            disabled={Boolean(editingId && record.isDraft)}
             onChange={(value) => updateRowDraft(record, 'amount', Number(value ?? 0))}
             style={{ width: '100%' }}
           />
@@ -568,36 +553,15 @@ function EmployeeEntryGrid({
     {
       title: '',
       key: 'action',
-      width: 82,
-      fixed: 'right',
+      width: 84,
       align: 'center',
       render: (_value, record) => {
-        if (record.isDraft) {
-          return (
-            <Tooltip title="Lưu khách hàng">
-              <Button
-                type="primary"
-                size="small"
-                icon={<CheckOutlined />}
-                aria-label="Lưu khách hàng"
-                loading={saving}
-                disabled={
-                  Boolean(editingId) ||
-                  !draft.customerName.trim() ||
-                  !draft.levelCode
-                }
-                onClick={saveEntry}
-              />
-            </Tooltip>
-          );
-        }
         if (record.id === editingId) {
           return (
-            <Space size={2}>
+            <Space size={4}>
               <Tooltip title="Lưu thay đổi">
                 <Button
                   type="primary"
-                  size="small"
                   icon={<SaveOutlined />}
                   aria-label="Lưu thay đổi"
                   loading={savingId === record.id}
@@ -606,7 +570,6 @@ function EmployeeEntryGrid({
               </Tooltip>
               <Tooltip title="Hủy sửa">
                 <Button
-                  size="small"
                   icon={<CloseOutlined />}
                   aria-label="Hủy sửa"
                   disabled={savingId === record.id}
@@ -620,10 +583,9 @@ function EmployeeEntryGrid({
           <Tooltip title="Sửa dòng">
             <Button
               type="text"
-              size="small"
               icon={<EditOutlined />}
               aria-label="Sửa dòng"
-              disabled={Boolean(editingId)}
+              disabled={isEditing}
               onClick={() => beginEdit(record)}
             />
           </Tooltip>
@@ -635,8 +597,9 @@ function EmployeeEntryGrid({
   return (
     <Card
       className="kpi-input-grid"
+      style={{ borderTopColor: color }}
       title={
-        <Space>
+        <Space size={8}>
           <span className="kpi-employee-dot" style={{ backgroundColor: color }} />
           <span>{employee.fullName}</span>
         </Space>
@@ -648,17 +611,122 @@ function EmployeeEntryGrid({
         </Space>
       }
     >
+      <div className="kpi-entry-form">
+        <div className="kpi-entry-form-head">
+          <div>
+            <Text strong className="kpi-entry-form-title">Thêm khách hàng mới</Text>
+            <Text type="secondary" className="kpi-entry-form-subtitle">
+              Nhập thông tin khách hàng rồi nhấn “Lưu khách hàng”.
+            </Text>
+          </div>
+          {isEditing && (
+            <Tag color="processing">Đang sửa một dòng — lưu hoặc hủy để thêm khách mới</Tag>
+          )}
+        </div>
+        <div className="kpi-entry-form-grid">
+          <div className="kpi-field kpi-field-date">
+            <label className="kpi-field-label">Ngày</label>
+            <DatePicker
+              value={dayjs(draft.date)}
+              format="DD/MM/YYYY"
+              allowClear={false}
+              disabled={isEditing}
+              style={{ width: '100%' }}
+              onChange={(date: Dayjs | null) =>
+                date && updateDraft('date', date.format('YYYY-MM-DD'))
+              }
+            />
+          </div>
+          <div className="kpi-field kpi-field-name">
+            <label className="kpi-field-label">Tên khách hàng</label>
+            <Input
+              value={draft.customerName}
+              placeholder="Nhập tên khách hàng"
+              disabled={isEditing}
+              onChange={(event) => updateDraft('customerName', event.target.value)}
+              onPressEnter={saveEntry}
+            />
+          </div>
+          <div className="kpi-field kpi-field-course">
+            <label className="kpi-field-label">Khóa học tư vấn</label>
+            <AutoComplete
+              value={draft.course}
+              options={COURSE_OPTIONS.map((course) => ({ value: course }))}
+              placeholder="Chọn hoặc nhập khóa học"
+              popupMatchSelectWidth={false}
+              allowClear
+              disabled={isEditing}
+              onChange={(course) => updateDraft('course', course ?? '')}
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="kpi-field kpi-field-level">
+            <label className="kpi-field-label">Mức độ</label>
+            <Select
+              value={draft.levelCode || undefined}
+              options={LEVEL_OPTIONS}
+              placeholder="A–F"
+              disabled={isEditing}
+              onChange={(value: string) => updateDraft('levelCode', value)}
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="kpi-field kpi-field-amount">
+            <label className="kpi-field-label">Tiền đã thu (đ)</label>
+            <InputNumber
+              min={0}
+              precision={0}
+              controls={false}
+              value={draft.amount}
+              formatter={formatCurrencyInput}
+              parser={parseCurrencyInput}
+              placeholder="0"
+              className="kpi-currency-input"
+              disabled={isEditing}
+              onChange={(value) => updateDraft('amount', Number(value ?? 0))}
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="kpi-field kpi-field-action">
+            <Button
+              type="primary"
+              icon={<CheckOutlined />}
+              loading={saving}
+              disabled={isEditing}
+              onClick={saveEntry}
+            >
+              Lưu khách hàng
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="kpi-entry-list-head">
+        <div>
+          <Text strong>Danh sách khách hàng</Text>
+          <Text type="secondary" className="kpi-entry-list-subtitle">
+            {employeeEntries.length
+              ? 'Nhấn biểu tượng bút ở cuối dòng để sửa dữ liệu đã lưu'
+              : 'Chưa có khách hàng nào'}
+          </Text>
+        </div>
+      </div>
       <Table<GridEntry>
         rowKey="id"
-        size="small"
+        size="middle"
         columns={columns}
-        dataSource={[draftRow, ...employeeEntries]}
-        rowClassName={(record) => {
-          if (record.isDraft) return 'kpi-draft-row';
-          return record.id === editingId ? 'kpi-editing-row' : '';
+        dataSource={employeeEntries}
+        rowClassName={(record) => (record.id === editingId ? 'kpi-editing-row' : '')}
+        pagination={{ pageSize: 8, showSizeChanger: false }}
+        scroll={{ x: 966 }}
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="Chưa có khách hàng — hãy thêm ở biểu mẫu phía trên"
+            />
+          ),
         }}
-        pagination={{ pageSize: 8, showSizeChanger: false, size: 'small' }}
-        scroll={{ x: 724 }}
       />
     </Card>
   );
@@ -673,6 +741,7 @@ export default function KpiEntryPage() {
     return [dayjs(initialPeriod.from), dayjs(initialPeriod.to)];
   });
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>();
+  const [activeEmployeeId, setActiveEmployeeId] = useState<string>();
   const [search, setSearch] = useState('');
   const [monthReport, setMonthReport] = useState<KpiReport | null>(null);
   const [yearEntries, setYearEntries] = useState<KpiEntry[]>([]);
@@ -779,6 +848,12 @@ export default function KpiEntryPage() {
     if (byName.length) return byName;
     return employees.slice(0, 3);
   }, [employees]);
+
+  const activeEmployee =
+    salesEmployees.find((employee) => employee.id === activeEmployeeId) ?? salesEmployees[0];
+  const activeEmployeeIndex = activeEmployee
+    ? salesEmployees.findIndex((employee) => employee.id === activeEmployee.id)
+    : 0;
 
   const employeeSummaries = useMemo(() => {
     const allowedIds = new Set(salesEmployees.map((employee) => employee.id));
@@ -1106,23 +1181,51 @@ export default function KpiEntryPage() {
         <Alert
           type="info"
           showIcon
-          title={`Nhập liệu trực tiếp trên bảng — ${year}`}
-          description="Mỗi bảng tương ứng một nhân viên. Nhập thông tin vào hàng đầu tiên để thêm khách; nhấn biểu tượng bút ở cuối dòng để sửa dữ liệu đã lưu."
+          title={`Nhập liệu trực tiếp — năm ${year}`}
+          description="Chọn nhân viên bên dưới, nhập thông tin vào biểu mẫu để thêm khách mới; nhấn biểu tượng bút ở cuối bảng để sửa dữ liệu đã lưu."
         />
-        <Row gutter={[16, 16]}>
-          {salesEmployees.map((employee, index) => (
-            <Col xs={24} xl={8} key={`${employee.id}-${year}`}>
-              <EmployeeEntryGrid
-                employee={employee}
-                color={employeeColor(index)}
-                entries={yearEntries}
-                year={year}
-                onSaved={refreshYearEntries}
-              />
-            </Col>
-          ))}
-        </Row>
-        {!salesEmployees.length && (
+        {salesEmployees.length > 0 && activeEmployee ? (
+          <>
+            <div className="kpi-entry-toolbar">
+              <div className="kpi-entry-toolbar-select">
+                <Text type="secondary" className="kpi-entry-toolbar-label">
+                  Nhân viên nhập liệu
+                </Text>
+                <Segmented
+                  size="large"
+                  value={activeEmployee.id}
+                  onChange={(value) => setActiveEmployeeId(String(value))}
+                  options={salesEmployees.map((employee, index) => ({
+                    value: employee.id,
+                    label: (
+                      <span className="kpi-employee-tab">
+                        <span
+                          className="kpi-employee-dot"
+                          style={{ backgroundColor: employeeColor(index) }}
+                        />
+                        {employee.fullName}
+                        <span className="kpi-employee-tab-count">
+                          {yearEntries.filter((entry) => entry.employeeId === employee.id).length}
+                        </span>
+                      </span>
+                    ),
+                  }))}
+                />
+              </div>
+              <Text type="secondary" className="kpi-entry-toolbar-hint">
+                Đang xem dữ liệu năm {year}
+              </Text>
+            </div>
+            <EmployeeEntryGrid
+              key={activeEmployee.id}
+              employee={activeEmployee}
+              color={employeeColor(activeEmployeeIndex)}
+              entries={yearEntries}
+              year={year}
+              onSaved={refreshYearEntries}
+            />
+          </>
+        ) : (
           <Empty description="Không tìm thấy nhân viên để nhập liệu" />
         )}
       </Space>
