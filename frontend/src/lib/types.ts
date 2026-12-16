@@ -75,7 +75,7 @@ export interface Customer {
   employeeId: string;
   employee: { id: string; code: string; fullName: string };
   fullName: string;
-  phone: string;
+  phone: string | null;
   email: string | null;
   address: string | null;
   identityNumber: string | null;
@@ -112,7 +112,7 @@ export interface Payment {
     id: string;
     code: string;
     fullName: string;
-    phone: string;
+    phone: string | null;
     employeeId: string;
     consultationLevel?: ConsultationLevel | null;
   };
@@ -270,7 +270,7 @@ export interface CustomerDetails {
         id: string;
         code: string;
         fullName: string;
-        phone: string;
+        phone: string | null;
         employeeName: string;
         levelCode: string | null;
         levelName: string | null;

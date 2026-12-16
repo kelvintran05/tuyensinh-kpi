@@ -132,7 +132,7 @@ model Customer {
   employeeId           String
   employee             Employee       @relation("CustomerOwner", fields: [employeeId], references: [id])
   fullName             String
-  phone                String
+  phone                String?
   email                String?
   address              String?
   identityNumber       String?
@@ -271,6 +271,17 @@ model KpiTarget {
   @@index([employeeId])
   @@index([teamId])
   @@map("kpi_targets")
+}
+
+model MonthlyKpiTarget {
+  id          String   @id @default(cuid())
+  month       String   @unique
+  amount      Decimal  @db.Decimal(15, 2)
+  updatedById String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("monthly_kpi_targets")
 }
 
 model ConsultationLevel {

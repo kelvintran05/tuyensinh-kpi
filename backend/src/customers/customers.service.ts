@@ -12,12 +12,17 @@ import { ScopeService } from '../scope/scope.module';
 import { SettingsService } from '../settings/settings-core.module';
 import { PeriodLockService } from '../common/services/period-lock.service';
 import { AuthUser } from '../common/types';
-import { formatDateOnly, parseDateOnly, todayVN } from '../common/utils/date.util';
+import { formatDateOnly, parseDateOnly, startOfDayVN, todayVN } from '../common/utils/date.util';
 import {
+  CreateKpiEntryDto,
   CreateCustomerDto,
   DuplicateCheckDto,
+  QueryKpiEntriesDto,
+  QueryMonthlyKpiTargetDto,
   QueryCustomerDto,
+  SetMonthlyKpiTargetDto,
   TransferCustomerDto,
+  UpdateKpiEntryDto,
   UpdateCustomerDto,
 } from './dto';
 
@@ -40,6 +45,371 @@ export class CustomersService {
 
   private scopeWhere(user: AuthUser): Promise<{ employeeId?: { in: string[] } }> {
     return this.scope.employeeFilter(user);
+  }
+
+  async kpiEntries(user: AuthUser, query: QueryKpiEntriesDto) {
+    if (query.from && query.to && query.from > query.to) {
+      throw new BadRequestException('Ngày bắt đầu không được sau ngày kết thúc');
+    }
+    if (query.employeeId) await this.scope.assertEmployeeAccess(user, query.employeeId);
+
+    const scopeFilter = await this.scopeWhere(user);
+    const [customers, employees] = await Promise.all([
+      this.prisma.customer.findMany({
+        where: {
+          ...scopeFilter,
+          ...(query.employeeId ? { employeeId: query.employeeId } : {}),
+          ...(query.from || query.to
+            ? {
+                registeredAt: {
+                  ...(query.from ? { gte: parseDateOnly(query.from) } : {}),
+                  ...(query.to ? { lte: parseDateOnly(query.to) } : {}),
+                },
+              }
+            : {}),
+        },
+        include: {
+          employee: { select: { id: true, fullName: true } },
+          consultationLevel: { select: { code: true } },
+          payments: {
+            where: { status: 'VALID' },
+            select: { amount: true },
+          },
+        },
+        orderBy: [{ registeredAt: 'desc' }, { createdAt: 'desc' }],
+      }),
+      this.prisma.employee.findMany({
+        where: query.employeeId
+          ? { id: query.employeeId }
+          : scopeFilter.employeeId
+            ? { id: scopeFilter.employeeId }
+            : {},
+        select: { id: true, fullName: true },
+        orderBy: { fullName: 'asc' },
+      }),
+    ]);
+
+    const entries = customers.map((customer) => ({
+      id: customer.id,
+      date: formatDateOnly(customer.registeredAt),
+      employeeId: customer.employeeId,
+      employeeName: customer.employee.fullName,
+      customerName: customer.fullName,
+      course: customer.course ?? '',
+      levelCode: customer.consultationLevel?.code ?? '',
+      amount: customer.payments.reduce((sum, payment) => sum + Number(payment.amount), 0),
+    }));
+    const grouped = new Map<string, { employeeId: string; employeeName: string; customerCount: number; amount: number }>();
+    for (const entry of entries) {
+      const current = grouped.get(entry.employeeId) ?? {
+        employeeId: entry.employeeId,
+        employeeName: entry.employeeName,
+        customerCount: 0,
+        amount: 0,
+      };
+      current.customerCount += 1;
+      current.amount += entry.amount;
+      grouped.set(entry.employeeId, current);
+    }
+    const totalAmount = entries.reduce((sum, entry) => sum + entry.amount, 0);
+
+    return {
+      entries,
+      summary: {
+        customerCount: entries.length,
+        amount: totalAmount,
+        employees: employees.map((employee) => {
+          const totals = grouped.get(employee.id);
+          const amount = totals?.amount ?? 0;
+          return {
+            employeeId: employee.id,
+            employeeName: employee.fullName,
+            customerCount: totals?.customerCount ?? 0,
+            amount,
+            contribution: totalAmount ? (amount / totalAmount) * 100 : 0,
+          };
+        }),
+      },
+    };
+  }
+
+  async createKpiEntry(dto: CreateKpiEntryDto, user: AuthUser) {
+    const employeeId = await this.resolveOwner(user, dto.employeeId);
+    await this.lock.assertDateEditable(dto.date);
+
+    const level = await this.prisma.consultationLevel.findUnique({
+      where: { code: dto.levelCode },
+      select: { id: true },
+    });
+    if (!level) {
+      throw new BadRequestException(`Mức độ ${dto.levelCode} chưa được cấu hình trong hệ thống`);
+    }
+
+    const date = parseDateOnly(dto.date);
+    const created = await this.prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.create({
+        data: {
+          code: await this.generateCode(),
+          registeredAt: date,
+          revenueDate: date,
+          employeeId,
+          fullName: dto.customerName.trim(),
+          phone: null,
+          course: dto.course.trim() || null,
+          consultationLevelId: level.id,
+          createdById: user.id,
+          updatedById: user.id,
+        },
+        include: { employee: { select: { id: true, fullName: true } } },
+      });
+
+      const payment =
+        dto.amount > 0
+          ? await tx.payment.create({
+              data: {
+                customerId: customer.id,
+                employeeId,
+                amount: new Prisma.Decimal(dto.amount),
+                paidAt: startOfDayVN(dto.date),
+                revenueDate: date,
+                createdById: user.id,
+                updatedById: user.id,
+              },
+            })
+          : null;
+
+      return { customer, payment };
+    });
+
+    await this.audit.log({
+      actor: user,
+      entity: 'Customer',
+      entityId: created.customer.id,
+      action: 'CREATE',
+      after: created.customer,
+    });
+    if (created.payment) {
+      await this.audit.log({
+        actor: user,
+        entity: 'Payment',
+        entityId: created.payment.id,
+        action: 'CREATE',
+        after: created.payment,
+      });
+    }
+
+    return {
+      id: created.customer.id,
+      date: dto.date,
+      employeeId,
+      employeeName: created.customer.employee.fullName,
+      customerName: created.customer.fullName,
+      course: created.customer.course ?? '',
+      levelCode: dto.levelCode,
+      amount: dto.amount,
+    };
+  }
+
+  async updateKpiEntry(id: string, dto: UpdateKpiEntryDto, user: AuthUser) {
+    const existing = await this.prisma.customer.findUnique({
+      where: { id },
+      include: {
+        employee: { select: { id: true, fullName: true } },
+        payments: {
+          where: { status: 'VALID' },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
+    if (!existing) throw new NotFoundException('Không tìm thấy khách hàng');
+    await this.scope.assertEmployeeAccess(user, existing.employeeId);
+
+    const level = await this.prisma.consultationLevel.findUnique({
+      where: { code: dto.levelCode },
+      select: { id: true },
+    });
+    if (!level) {
+      throw new BadRequestException(`Mức độ ${dto.levelCode} chưa được cấu hình trong hệ thống`);
+    }
+
+    const oldDate = formatDateOnly(existing.registeredAt);
+    if (oldDate) await this.lock.assertDateEditable(oldDate);
+    await this.lock.assertDateEditable(dto.date);
+    for (const payment of existing.payments) {
+      const paymentDate =
+        formatDateOnly(payment.revenueDate) ??
+        formatDateOnly(existing.revenueDate) ??
+        formatDateOnly(payment.paidAt);
+      if (paymentDate) await this.lock.assertDateEditable(paymentDate);
+    }
+
+    const date = parseDateOnly(dto.date);
+    const transactionResult = await this.prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.update({
+        where: { id },
+        data: {
+          registeredAt: date,
+          revenueDate: date,
+          fullName: dto.customerName.trim(),
+          course: dto.course.trim() || null,
+          consultationLevelId: level.id,
+          updatedById: user.id,
+        },
+        include: { employee: { select: { id: true, fullName: true } } },
+      });
+
+      const paymentChanges: Array<{
+        id: string;
+        action: string;
+        before?: unknown;
+        after: unknown;
+      }> = [];
+      let remaining = new Prisma.Decimal(dto.amount);
+
+      for (const payment of existing.payments) {
+        if (remaining.greaterThan(0)) {
+          if (remaining.greaterThanOrEqualTo(payment.amount)) {
+            remaining = remaining.minus(payment.amount);
+            if (formatDateOnly(payment.revenueDate) !== dto.date) {
+              const updated = await tx.payment.update({
+                where: { id: payment.id },
+                data: { revenueDate: date, updatedById: user.id },
+              });
+              paymentChanges.push({
+                id: payment.id,
+                action: 'UPDATE',
+                before: payment,
+                after: updated,
+              });
+            }
+          } else {
+            const updated = await tx.payment.update({
+              where: { id: payment.id },
+              data: {
+                amount: remaining,
+                revenueDate: date,
+                updatedById: user.id,
+              },
+            });
+            paymentChanges.push({
+              id: payment.id,
+              action: 'UPDATE',
+              before: payment,
+              after: updated,
+            });
+            remaining = new Prisma.Decimal(0);
+          }
+        } else {
+          const updated = await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              status: 'VOID',
+              voidedAt: new Date(),
+              updatedById: user.id,
+            },
+          });
+          paymentChanges.push({
+            id: payment.id,
+            action: 'VOID',
+            before: payment,
+            after: updated,
+          });
+        }
+      }
+
+      if (remaining.greaterThan(0)) {
+        const created = await tx.payment.create({
+          data: {
+            customerId: id,
+            employeeId: existing.employeeId,
+            amount: remaining,
+            paidAt: startOfDayVN(dto.date),
+            revenueDate: date,
+            createdById: user.id,
+            updatedById: user.id,
+          },
+        });
+        paymentChanges.push({ id: created.id, action: 'CREATE', after: created });
+      }
+
+      return { customer, paymentChanges };
+    });
+
+    await this.audit.log({
+      actor: user,
+      entity: 'Customer',
+      entityId: id,
+      action: 'UPDATE',
+      before: existing,
+      after: transactionResult.customer,
+    });
+    await Promise.all(
+      transactionResult.paymentChanges.map((change) =>
+        this.audit.log({
+          actor: user,
+          entity: 'Payment',
+          entityId: change.id,
+          action: change.action,
+          before: change.before,
+          after: change.after,
+        }),
+      ),
+    );
+
+    return {
+      id: transactionResult.customer.id,
+      date: dto.date,
+      employeeId: existing.employeeId,
+      employeeName: existing.employee.fullName,
+      customerName: transactionResult.customer.fullName,
+      course: transactionResult.customer.course ?? '',
+      levelCode: dto.levelCode,
+      amount: dto.amount,
+    };
+  }
+
+  async monthlyKpiTarget(query: QueryMonthlyKpiTargetDto) {
+    const target = await this.prisma.monthlyKpiTarget.findUnique({
+      where: { month: query.month },
+      select: { amount: true },
+    });
+    return {
+      month: query.month,
+      amount: Number(target?.amount ?? 0),
+      configured: Boolean(target),
+    };
+  }
+
+  async setMonthlyKpiTarget(dto: SetMonthlyKpiTargetDto, user: AuthUser) {
+    if (user.role !== 'ADMIN' && !(user.role === 'MANAGER' && user.canConfigureKpi)) {
+      throw new ForbiddenException('Bạn không có quyền cập nhật KPI tháng');
+    }
+
+    const existing = await this.prisma.monthlyKpiTarget.findUnique({
+      where: { month: dto.month },
+    });
+    const target = await this.prisma.monthlyKpiTarget.upsert({
+      where: { month: dto.month },
+      create: {
+        month: dto.month,
+        amount: new Prisma.Decimal(dto.amount),
+        updatedById: user.id,
+      },
+      update: {
+        amount: new Prisma.Decimal(dto.amount),
+        updatedById: user.id,
+      },
+    });
+
+    await this.audit.log({
+      actor: user,
+      entity: 'MonthlyKpiTarget',
+      entityId: target.id,
+      action: existing ? 'UPDATE' : 'CREATE',
+      before: existing,
+      after: target,
+    });
+    return { month: target.month, amount: Number(target.amount), configured: true };
   }
 
   async list(user: AuthUser, query: QueryCustomerDto) {

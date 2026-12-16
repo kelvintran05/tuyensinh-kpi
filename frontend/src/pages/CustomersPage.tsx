@@ -613,7 +613,7 @@ function CustomerFormModal({
     if (customer) {
       setForm({
         fullName: customer.fullName,
-        phone: customer.phone,
+        phone: customer.phone ?? '',
         email: customer.email ?? '',
         address: customer.address ?? '',
         identityNumber: customer.identityNumber ?? '',

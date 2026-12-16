@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { GraduationCap, LogIn, ShieldCheck } from 'lucide-react';
+import { Alert, Button, Form, Input, Typography } from 'antd';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { getErrorMessage } from '../api/client';
-import { Button, Field, Input } from '../components/ui';
 
 const DEMO_ACCOUNTS = [
   { label: 'Quản trị viên', email: 'admin@tuyensinh.vn', password: 'Admin@123', hint: 'Toàn quyền' },
@@ -21,8 +21,7 @@ export default function LoginPage() {
   const { login, user, token } = useAuth();
   const { error } = useToast();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@tuyensinh.vn');
-  const [password, setPassword] = useState('Admin@123');
+  const [form] = Form.useForm<{ email: string; password: string }>();
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -32,12 +31,11 @@ export default function LoginPage() {
 
   if (token && user) return <Navigate to="/" replace />;
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = async (values: { email: string; password: string }) => {
     setFormError('');
     setLoading(true);
     try {
-      await login(email.trim(), password);
+      await login(values.email.trim(), values.password);
       navigate('/', { replace: true });
     } catch (err) {
       const message = getErrorMessage(err);
@@ -63,19 +61,18 @@ export default function LoginPage() {
               Hệ thống nội bộ
             </p>
             <h1 className="mt-3 text-3xl font-bold leading-tight">
-              Quản lý khách hàng tiềm năng & KPI tuyển sinh
+              Theo dõi tuyển sinh Việt Giao
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-slate-300">
-              Theo dõi khách hàng theo nhân viên, khoản thu thực tế, kỳ KPI tùy chỉnh không
-              trùng tháng dương lịch và xuất báo cáo Excel chuyên nghiệp.
+              Ghi nhận khách hàng được tư vấn, tiền đã thu và xem kết quả tổng hợp theo từng
+              nhân viên trong một màn hình gọn nhẹ.
             </p>
 
             <ul className="mt-8 space-y-3 text-sm text-slate-200">
               {[
-                'Kỳ KPI tùy chỉnh, ví dụ 10/01 → 10/02',
-                'Một khách hàng nhiều khoản thu, lưu lịch sử chỉnh sửa',
-                'Phân quyền quản trị viên / trưởng phòng / nhân viên',
-                'Báo cáo Excel có sheet tổng hợp và chi tiết',
+                'Nhập ngày, nhân viên, khách hàng và khóa học tư vấn',
+                'Theo dõi mức tư vấn A–F và số tiền đã thu',
+                'Tổng hợp số khách, doanh thu và tỷ trọng theo nhân viên',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -95,46 +92,55 @@ export default function LoginPage() {
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">KPI Tuyển sinh</p>
-              <p className="text-xs text-slate-500">Quản lý khách hàng & KPI</p>
+              <p className="text-sm font-bold text-slate-900">VIỆT GIAO</p>
+              <p className="text-xs text-slate-500">Theo dõi tuyển sinh</p>
             </div>
           </div>
 
-          <h2 className="text-xl font-bold text-slate-900">Đăng nhập</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <Typography.Title level={3} style={{ marginBottom: 4 }}>Đăng nhập</Typography.Title>
+          <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
             Sử dụng tài khoản được cấp để truy cập hệ thống.
-          </p>
+          </Typography.Paragraph>
 
-          <form className="mt-6 space-y-4" onSubmit={submit}>
-            <Field label="Email" required>
+          <Form
+            form={form}
+            layout="vertical"
+            className="mt-6"
+            initialValues={{ email: 'admin@tuyensinh.vn', password: 'Admin@123' }}
+            onFinish={submit}
+          >
+            <Form.Item
+              label="Email"
+              name="email"
+              rules={[
+                { required: true, message: 'Nhập email đăng nhập' },
+                { type: 'email', message: 'Email không hợp lệ' },
+              ]}
+            >
               <Input
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
                 placeholder="email@tuyensinh.vn"
                 autoComplete="username"
-                required
               />
-            </Field>
-            <Field label="Mật khẩu" required>
+            </Form.Item>
+            <Form.Item
+              label="Mật khẩu"
+              name="password"
+              rules={[{ required: true, message: 'Nhập mật khẩu' }]}
+            >
               <Input
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete="current-password"
-                required
               />
-            </Field>
+            </Form.Item>
             {formError ? (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-                {formError}
-              </div>
+              <Alert type="error" showIcon message={formError} style={{ marginBottom: 16 }} />
             ) : null}
-            <Button type="submit" loading={loading} icon={LogIn} className="w-full py-2.5">
+            <Button type="primary" htmlType="submit" loading={loading} icon={<LogIn size={16} />} block>
               Đăng nhập
             </Button>
-          </form>
+          </Form>
 
           <div className="mt-7 border-t border-slate-200 pt-5">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -142,21 +148,21 @@ export default function LoginPage() {
             </p>
             <div className="space-y-2">
               {DEMO_ACCOUNTS.map((account) => (
-                <button
+                <Button
                   key={account.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(account.email);
-                    setPassword(account.password);
-                  }}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50"
+                  block
+                  type="default"
+                  onClick={() => form.setFieldsValue({ email: account.email, password: account.password })}
+                  style={{ height: 'auto', padding: '9px 12px', textAlign: 'left' }}
                 >
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-700">{account.label}</p>
-                    <p className="truncate text-[11px] text-slate-500">{account.email}</p>
-                  </div>
-                  <span className="shrink-0 text-[10px] font-medium text-slate-400">{account.hint}</span>
-                </button>
+                  <span className="flex w-full items-center justify-between gap-3">
+                    <span className="min-w-0">
+                      <Typography.Text strong style={{ display: 'block', fontSize: 12 }}>{account.label}</Typography.Text>
+                      <Typography.Text type="secondary" style={{ display: 'block', fontSize: 11 }}>{account.email}</Typography.Text>
+                    </span>
+                    <Typography.Text type="secondary" style={{ fontSize: 10 }}>{account.hint}</Typography.Text>
+                  </span>
+                </Button>
               ))}
             </div>
           </div>

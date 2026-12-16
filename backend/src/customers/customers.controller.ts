@@ -1,13 +1,18 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { CurrentUser, Roles } from '../common/decorators';
 import { AuthUser } from '../common/types';
 import {
+  CreateKpiEntryDto,
   CreateCustomerDto,
   DuplicateCheckDto,
+  QueryKpiEntriesDto,
+  QueryMonthlyKpiTargetDto,
   QueryCustomerDto,
+  SetMonthlyKpiTargetDto,
   TransferCustomerDto,
+  UpdateKpiEntryDto,
   UpdateCustomerDto,
 } from './dto';
 import { CustomersService } from './customers.service';
@@ -21,6 +26,39 @@ export class CustomersController {
   @Get('source-summary')
   sourceSummary(@CurrentUser() user: AuthUser, @Query() query: QueryCustomerDto) {
     return this.customersService.sourceSummary(user, query);
+  }
+
+  @Get('kpi-entries')
+  kpiEntries(@CurrentUser() user: AuthUser, @Query() query: QueryKpiEntriesDto) {
+    return this.customersService.kpiEntries(user, query);
+  }
+
+  @Post('kpi-entries')
+  createKpiEntry(@Body() dto: CreateKpiEntryDto, @CurrentUser() user: AuthUser) {
+    return this.customersService.createKpiEntry(dto, user);
+  }
+
+  @Patch('kpi-entries/:id')
+  updateKpiEntry(
+    @Param('id') id: string,
+    @Body() dto: UpdateKpiEntryDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.customersService.updateKpiEntry(id, dto, user);
+  }
+
+  @Get('kpi-entries/monthly-target')
+  monthlyKpiTarget(@Query() query: QueryMonthlyKpiTargetDto) {
+    return this.customersService.monthlyKpiTarget(query);
+  }
+
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Put('kpi-entries/monthly-target')
+  setMonthlyKpiTarget(
+    @Body() dto: SetMonthlyKpiTargetDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.customersService.setMonthlyKpiTarget(dto, user);
   }
 
   @Get()

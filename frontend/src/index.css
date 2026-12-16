@@ -66,3 +66,118 @@
   border: 1px solid #e2e8f0 !important;
   box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.25) !important;
 }
+
+.kpi-entry-table .ant-table-thead > tr > th {
+  color: #155e4b;
+  background: #e9f5f0 !important;
+}
+
+.kpi-entry-table .ant-table-tbody > tr.kpi-table-row-even > td {
+  background: #f7fbf9;
+}
+
+.kpi-entry-table .ant-table-tbody > tr:hover > td {
+  background: #e8f4ef !important;
+}
+
+.kpi-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kpi-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.kpi-page-heading h2 {
+  margin: 0 0 4px !important;
+}
+
+.kpi-employee-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+}
+
+.kpi-stat-card {
+  height: 100%;
+  border-left: 4px solid transparent;
+}
+
+.kpi-stat-blue {
+  border-left-color: #1677ff;
+}
+
+.kpi-stat-green {
+  border-left-color: #13a8a8;
+}
+
+.kpi-stat-purple {
+  border-left-color: #9254de;
+}
+
+.kpi-stat-orange {
+  border-left-color: #fa8c16;
+}
+
+.kpi-monthly-target {
+  border-top: 3px solid #1677ff;
+}
+
+.kpi-currency-input .ant-input-number-input {
+  text-align: right;
+}
+
+.kpi-chart-card {
+  height: 100%;
+}
+
+.kpi-input-grid {
+  height: 100%;
+  border-top: 3px solid #1677ff;
+}
+
+.kpi-input-grid .ant-card-head {
+  padding-inline: 14px;
+}
+
+.kpi-input-grid .ant-card-body {
+  padding: 12px;
+}
+
+.kpi-input-grid .ant-table-thead > tr > th {
+  color: #fff;
+  background: #315d7d !important;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.kpi-input-grid .ant-table-tbody > tr.kpi-draft-row > td {
+  background: #fff7e6;
+}
+
+.kpi-input-grid .ant-table-tbody > tr.kpi-draft-row:hover > td {
+  background: #fff1d6 !important;
+}
+
+.kpi-input-grid .ant-table-tbody > tr.kpi-editing-row > td,
+.kpi-input-grid .ant-table-tbody > tr.kpi-editing-row:hover > td {
+  background: #e6f4ff !important;
+}
+
+.kpi-input-grid .ant-table-tbody > tr:not(.kpi-draft-row):nth-child(even) > td {
+  background: #f5f9fc;
+}
+
+@media (max-width: 767px) {
+  .kpi-page-heading {
+    align-items: stretch;
+  }
+}

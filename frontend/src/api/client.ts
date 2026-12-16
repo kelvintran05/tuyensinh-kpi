@@ -68,3 +68,26 @@ export async function downloadReport(
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+export async function downloadKpiEntriesReport(
+  filters: { from: string; to: string; employeeId?: string },
+): Promise<void> {
+  const response = await api.get('/reports/kpi-entries/export', {
+    params: filters,
+    responseType: 'blob',
+  });
+  const disposition = response.headers['content-disposition'] as string | undefined;
+  const match = disposition?.match(/filename="?([^";]+)"?/);
+  const filename = match?.[1] ?? `Bao_cao_tuyen_sinh_${filters.from}_${filters.to}.xlsx`;
+  const blob = new Blob([response.data], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

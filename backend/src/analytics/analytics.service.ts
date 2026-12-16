@@ -39,7 +39,7 @@ export interface RevenueRow {
   customerId: string;
   customerCode: string;
   customerName: string;
-  phone: string;
+  phone: string | null;
   customerEmployeeId: string;
   employeeId: string;
   employeeCode: string;

@@ -966,5 +966,29 @@
     "course": "QTBAT K29",
     "level": "D",
     "amount": 5000000
+  },
+  {
+    "employee": "Uyên",
+    "registeredAt": "2026-12-15",
+    "fullName": "PHAN HỮU TRÍ (DANIEL)",
+    "course": "BẾP BÁNH",
+    "level": "E",
+    "amount": 12800000
+  },
+  {
+    "employee": "Kim",
+    "registeredAt": "2026-12-12",
+    "fullName": "HUỲNH THỊ HỒNG LY",
+    "course": "QLBANT",
+    "level": "E",
+    "amount": 2250000
+  },
+  {
+    "employee": "Lan",
+    "registeredAt": "2026-12-15",
+    "fullName": "PHẠM THỊ ÁI QUỲNH",
+    "course": "KĨ THUẬT CHẾ BIẾN MÓN ĂN",
+    "level": "E",
+    "amount": 2500000
   }
 ]

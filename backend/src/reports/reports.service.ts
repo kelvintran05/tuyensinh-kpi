@@ -1,13 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ScopeService } from '../scope/scope.module';
 import { SettingsService } from '../settings/settings-core.module';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AuthUser } from '../common/types';
-import { formatVNDate, parseDateOnly } from '../common/utils/date.util';
+import { formatDateOnly, formatVNDate, parseDateOnly } from '../common/utils/date.util';
 import { AnalyticsQueryDto } from '../analytics/dto';
-import { ExportReportDto, ReportType } from './dto';
+import { ExportKpiEntriesDto, ExportReportDto, ReportType } from './dto';
 
 interface Column {
   header: string;
@@ -55,6 +56,138 @@ export class ReportsService {
       new Set(customers.map((c) => c.course).filter((c): c is string => !!c)),
     ).sort();
     return { courses, levels, years, educationTypes };
+  }
+
+  async exportKpiEntries(query: ExportKpiEntriesDto, user: AuthUser): Promise<{ buffer: Buffer; filename: string }> {
+    if (query.from && query.to && query.from > query.to) {
+      throw new BadRequestException('Ngày bắt đầu không được sau ngày kết thúc');
+    }
+    if (query.employeeId) await this.scope.assertEmployeeAccess(user, query.employeeId);
+    const scopeFilter = await this.scope.employeeFilter(user);
+    const where: Prisma.CustomerWhereInput = {
+      ...scopeFilter,
+      ...(query.employeeId ? { employeeId: query.employeeId } : {}),
+      ...(query.from || query.to
+        ? {
+            registeredAt: {
+              ...(query.from ? { gte: parseDateOnly(query.from) } : {}),
+              ...(query.to ? { lte: parseDateOnly(query.to) } : {}),
+            },
+          }
+        : {}),
+    };
+    const customers = await this.prisma.customer.findMany({
+      where,
+      include: {
+        employee: { select: { id: true, fullName: true } },
+        consultationLevel: { select: { code: true } },
+        payments: { where: { status: 'VALID' }, select: { amount: true } },
+      },
+      orderBy: [{ registeredAt: 'desc' }, { createdAt: 'desc' }],
+    });
+    const entries = customers.map((customer) => ({
+      date: formatDateOnly(customer.registeredAt) ?? '',
+      employeeId: customer.employeeId,
+      employeeName: customer.employee.fullName,
+      customerName: customer.fullName,
+      course: customer.course ?? '',
+      levelCode: customer.consultationLevel?.code ?? '',
+      amount: customer.payments.reduce((sum, payment) => sum + Number(payment.amount), 0),
+    }));
+    const employeeTotals = new Map<string, { employeeName: string; customerCount: number; amount: number }>();
+    for (const entry of entries) {
+      const current = employeeTotals.get(entry.employeeId) ?? {
+        employeeName: entry.employeeName,
+        customerCount: 0,
+        amount: 0,
+      };
+      current.customerCount += 1;
+      current.amount += entry.amount;
+      employeeTotals.set(entry.employeeId, current);
+    }
+    const totalAmount = entries.reduce((sum, entry) => sum + entry.amount, 0);
+    const from = query.from ? formatVNDate(parseDateOnly(query.from)) : 'Không giới hạn';
+    const to = query.to ? formatVNDate(parseDateOnly(query.to)) : 'Không giới hạn';
+    const rangeLabel = `${from} – ${to}`;
+    const selectedEmployee = query.employeeId
+      ? await this.prisma.employee.findUnique({
+          where: { id: query.employeeId },
+          select: { fullName: true },
+        })
+      : null;
+    const filterLabel = selectedEmployee
+      ? `Nhân viên: ${selectedEmployee.fullName}`
+      : 'Nhân viên: Tất cả';
+
+    const workbook = this.newWorkbook('Báo cáo theo dõi tuyển sinh');
+    const summary = workbook.addWorksheet('Tổng hợp');
+    const summaryStart = this.addHeader(
+      summary,
+      'BÁO CÁO THEO DÕI TUYỂN SINH',
+      rangeLabel,
+      filterLabel,
+      user,
+      4,
+    );
+    this.addTable(
+      summary,
+      summaryStart,
+      [
+        { header: 'Nhân viên', width: 28 },
+        { header: 'Tổng số khách', width: 18, type: 'number' },
+        { header: 'Tiền thực thu (đ)', width: 22, type: 'money' },
+        { header: '% đóng góp doanh thu', width: 24, type: 'percent' },
+      ],
+      Array.from(employeeTotals.values())
+        .sort((a, b) => b.amount - a.amount || a.employeeName.localeCompare(b.employeeName, 'vi'))
+        .map((employee) => [
+        employee.employeeName,
+        employee.customerCount,
+        this.money(employee.amount),
+        totalAmount ? Number(((employee.amount / totalAmount) * 100).toFixed(2)) : 0,
+        ]),
+      [
+        'TỔNG NHÓM',
+        entries.length,
+        this.money(totalAmount),
+        totalAmount ? 100 : 0,
+      ],
+    );
+
+    const detail = workbook.addWorksheet('Khách hàng');
+    const detailStart = this.addHeader(
+      detail,
+      'CHI TIẾT KHÁCH HÀNG',
+      rangeLabel,
+      filterLabel,
+      user,
+      6,
+    );
+    this.addTable(
+      detail,
+      detailStart,
+      [
+        { header: 'Ngày', width: 16 },
+        { header: 'Nhân viên', width: 24 },
+        { header: 'Tên khách hàng', width: 34 },
+        { header: 'Khóa học tư vấn', width: 42 },
+        { header: 'Mức độ A–F', width: 14 },
+        { header: 'Tiền đã thu (đ)', width: 22, type: 'money' },
+      ],
+      entries.map((entry) => [
+        formatVNDate(parseDateOnly(entry.date)),
+        entry.employeeName,
+        entry.customerName,
+        entry.course,
+        entry.levelCode,
+        this.money(entry.amount),
+      ]),
+      ['TỔNG CỘNG', `${entries.length} khách`, '', '', '', this.money(totalAmount)],
+    );
+
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+    const filename = `Bao_cao_tuyen_sinh_${query.from ?? 'all'}_${query.to ?? 'all'}.xlsx`;
+    return { buffer, filename };
   }
 
   private async filterText(query: AnalyticsQueryDto, rangeLabel: string): Promise<string> {

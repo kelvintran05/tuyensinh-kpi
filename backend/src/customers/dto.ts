@@ -4,14 +4,75 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
+  Max,
+  MaxLength,
   Matches,
   Min,
 } from 'class-validator';
 import { CustomerStatus } from '@prisma/client';
 
 export const CUSTOMER_SORT_FIELDS = ['registeredAt', 'fullName', 'createdAt', 'code', 'phone'] as const;
+
+export class CreateKpiEntryDto {
+  @IsDateString({}, { message: 'Ngày ghi nhận không hợp lệ' })
+  date: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Cần chọn nhân viên' })
+  employeeId: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Tên khách hàng không được để trống' })
+  @MaxLength(200)
+  customerName: string;
+
+  @IsString()
+  @MaxLength(200)
+  course: string;
+
+  @IsIn(['A', 'B', 'C', 'D', 'E', 'F'], { message: 'Mức độ tư vấn phải từ A đến F' })
+  levelCode: string;
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Tiền đã thu không hợp lệ' })
+  @Min(0, { message: 'Tiền đã thu không thể âm' })
+  @Max(9999999999999.99)
+  amount: number;
+}
+
+export class UpdateKpiEntryDto extends CreateKpiEntryDto {}
+
+export class QueryKpiEntriesDto {
+  @IsOptional()
+  @IsDateString({}, { message: 'Ngày bắt đầu không hợp lệ' })
+  from?: string;
+
+  @IsOptional()
+  @IsDateString({}, { message: 'Ngày kết thúc không hợp lệ' })
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  employeeId?: string;
+}
+
+export class QueryMonthlyKpiTargetDto {
+  @IsString()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Tháng không hợp lệ' })
+  month: string;
+}
+
+export class SetMonthlyKpiTargetDto extends QueryMonthlyKpiTargetDto {
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'KPI mục tiêu không hợp lệ' })
+  @Min(0, { message: 'KPI mục tiêu không thể âm' })
+  @Max(9999999999999.99)
+  amount: number;
+}
 
 export class CreateCustomerDto {
   @IsOptional()
